@@ -1,0 +1,18 @@
+# Basic dependencies for Amharic NER pipeline
+telethon
+requests
+pandas
+numpy
+regex
+scikit-learn
+transformers
+datasets
+torch
+seqeval
+spacy
+# interpretability
+shap
+lime
+# for image/document handling
+python-magic
+Pillow

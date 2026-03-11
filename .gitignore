@@ -1,0 +1,17 @@
+# Ignore the entire data directory and all its contents (including media)
+data/
+
+# Ignore virtual environments
+venv/
+.venv/
+env/
+
+# Ignore Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Ignore session files (using a wildcard for anything ending in .session)
+*.session
+
+# If your specific version file is exactly "1.1.0'", include it
+# (Note: Removed the single quote unless it's literally part of the filename)
+1.1.0
