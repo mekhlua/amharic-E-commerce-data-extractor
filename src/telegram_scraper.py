@@ -1,106 +1,82 @@
-"""Telegram scraping/ingestion utilities."""
+"""Live Telegram ingestion with media downloads (needs your own API key).
+
+Create a key at https://my.telegram.org, then:
+
+    export TELEGRAM_API_ID=... TELEGRAM_API_HASH=...
+    python -m src.telegram_scraper
+
+For history only, ``python -m src.web_scraper`` works without a key.
+"""
+import asyncio
+import json
+import os
 
 from telethon import TelegramClient, events
-import os
-import json
-import asyncio
 
-API_ID = 28220184  # Replace with your actual API ID
-API_HASH = 'a83d94ed9c0fdc78bf13584c40e35032'  # Replace with your actual API Hash
+from .preprocessing import preprocess_record
+from .web_scraper import CHANNELS, PREPROCESSED_FILE, RAW_FILE, ROOT
 
-# list of channel usernames or IDs to scrape
-CHANNELS = [
-    # fill with at least five Ethiopian e-commerce channels
-    '@ZemenExpress',
-    '@ethio_brand_collection',
-    '@Shewabrand',
-    '@gebeyaadama',
-    '@forfreemarket',
-]
+MEDIA_DIR = ROOT / "data" / "media"
 
-client = TelegramClient('session', API_ID, API_HASH)
 
-# make sure output directories exist
-os.makedirs('data/raw', exist_ok=True)
-os.makedirs('data/preprocessed', exist_ok=True)
-os.makedirs('data/media', exist_ok=True)
+def load_seen():
+    """Return (channel, id) of saved messages so reruns add no duplicates."""
+    if not RAW_FILE.exists():
+        return set()
+    with open(RAW_FILE, encoding="utf-8") as f:
+        return {(r["chat"], r["id"]) for r in map(json.loads, f)}
 
-# define file paths relative to project root
-base_dir = os.path.dirname(os.path.dirname(__file__))
-raw_file = os.path.join(base_dir, 'data', 'raw', 'messages.jsonl')
-preprocessed_file = os.path.join(base_dir, 'data', 'preprocessed', 'messages.jsonl')
-media_dir = os.path.join(base_dir, 'data', 'media')
 
-@client.on(events.NewMessage(chats=CHANNELS))
-async def handler(event):
-    msg = event.message
-    data = {
-        'id': msg.id,
-        'date': msg.date.isoformat(),
-        'chat': event.chat_id,
-        'sender': msg.sender_id,
-        'text': msg.message or '',
-        'views': getattr(msg, 'views', None),
-        'media': None,
+def append_jsonl(path, record):
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+async def save_message(message, channel, seen):
+    if (channel, message.id) in seen:
+        return
+    media = None
+    if message.media:
+        try:
+            # ids repeat between channels, so each channel gets its own folder
+            media = await message.download_media(file=str(MEDIA_DIR / channel.strip("@") / str(message.id)))
+        except Exception as error:
+            print(f"Media download failed for {channel}/{message.id}: {error}")
+    record = {
+        "id": message.id,
+        "date": message.date.isoformat(),
+        "chat": channel,
+        "text": message.message or "",
+        "views": message.views,
+        "media": media,
     }
-    # if there's a media attachment, download it locally and record the path
-    if msg.media:
-        try:
-            path = await msg.download_media(file=os.path.join(media_dir, str(msg.id)))  # will save in cwd
-            data['media'] = path
-        except Exception as e:
-            print(f"Failed to download media for {msg.id}: {e}")
+    append_jsonl(RAW_FILE, record)
+    append_jsonl(PREPROCESSED_FILE, preprocess_record(record))
+    seen.add((channel, message.id))
 
-    # write raw record
-    with open(raw_file, 'a', encoding='utf-8') as f:
-        f.write(json.dumps(data, ensure_ascii=False) + "\n")
 
-    # also write preprocessed text version
+async def main(limit=100):
     try:
-        from .preprocessing import preprocess_record
-        prep = preprocess_record(data)
-        with open(preprocessed_file, 'a', encoding='utf-8') as f:
-            f.write(json.dumps(prep, ensure_ascii=False) + "\n")
-    except Exception as e:
-        print(f"Preprocessing failed for {msg.id}: {e}")
+        api_id, api_hash = int(os.environ["TELEGRAM_API_ID"]), os.environ["TELEGRAM_API_HASH"]
+    except KeyError as missing:
+        raise SystemExit(f"Set {missing} first; see the top of this file.")
+    for folder in (RAW_FILE.parent, PREPROCESSED_FILE.parent, MEDIA_DIR):
+        folder.mkdir(parents=True, exist_ok=True)
 
-async def main():
-    await client.start()
-    print("Fetching historical messages...")
-    for channel in CHANNELS:
-        try:
-            async for message in client.iter_messages(channel, limit=100):  # Fetch last 100 messages per channel
-                data = {
-                    'id': message.id,
-                    'date': message.date.isoformat(),
-                    'chat': channel,
-                    'sender': message.sender_id,
-                    'text': message.message or '',
-                    'views': getattr(message, 'views', None),
-                    'media': None,
-                }
-                if message.media:
-                    try:
-                        path = await message.download_media(file=os.path.join(media_dir, str(message.id)))
-                        data['media'] = path
-                    except Exception as ex:
-                        print(f"media download error: {ex}")
+    seen = load_seen()
+    async with TelegramClient("session", api_id, api_hash) as client:
+        for channel in CHANNELS:
+            async for message in client.iter_messages(channel, limit=limit):
+                await save_message(message, f"@{channel}", seen)
 
-                with open(raw_file, 'a', encoding='utf-8') as f:
-                    f.write(json.dumps(data, ensure_ascii=False) + "\n")
+        @client.on(events.NewMessage(chats=CHANNELS))
+        async def on_message(event):
+            chat = await event.get_chat()
+            await save_message(event.message, f"@{chat.username}", seen)
 
-                # preprocess immediately
-                try:
-                    from .preprocessing import preprocess_record
-                    prep = preprocess_record(data)
-                    with open(preprocessed_file, 'a', encoding='utf-8') as f:
-                        f.write(json.dumps(prep, ensure_ascii=False) + "\n")
-                except Exception as ex:
-                    print(f"Preprocessing failed: {ex}")
-        except Exception as e:
-            print(f"Error fetching from {channel}: {e}")
-    print("Historical data fetched. Listening for new messages...")
-    await client.run_until_disconnected()
+        print("History saved. Listening for new messages (Ctrl+C to stop)...")
+        await client.run_until_disconnected()
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     asyncio.run(main())
