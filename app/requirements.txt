@@ -1,0 +1,11 @@
+# Only what the demo page needs. Streamlit Cloud reads this file before the one in the main folder.
+# The CPU build of torch avoids downloading several GB of GPU libraries.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0+cpu
+transformers==5.27.1
+streamlit==1.69.0
+pandas
+numpy
+requests
+beautifulsoup4
+seqeval

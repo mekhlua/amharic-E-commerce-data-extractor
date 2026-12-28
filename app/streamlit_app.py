@@ -1,10 +1,14 @@
 """Demo page. Run with: streamlit run app/streamlit_app.py"""
 import html
 import os
+import shutil
 import sys
+import tempfile
+import zipfile
 from pathlib import Path
 
 import pandas as pd
+import requests
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,7 +18,11 @@ from src.extract import Extractor, to_entities  # noqa: E402
 from src.preprocessing import normalize_text, tokenize  # noqa: E402
 from src.vendor_score import pick_price  # noqa: E402
 
-MODEL = os.environ.get("MODEL_PATH", str(ROOT / "models" / "best"))  # a folder or a Hugging Face name
+MODEL = Path(os.environ.get("MODEL_PATH", ROOT / "models" / "best"))
+MODEL_URL = os.environ.get(
+    "MODEL_URL",
+    "https://github.com/mekhlua/amharic-E-commerce-data-extractor/releases/download/v1.0/best-model.zip",
+)
 KINDS = {"PRODUCT": ("Product", "#2563eb"), "PRICE": ("Price", "#15803d"), "LOC": ("Location", "#b45309")}
 EXAMPLES = {  # made up for this page, so no shop's phone number is shown
     "Coffee grinder": "የቡና መፍጫ ማሽን\nበኤሌክትሪክ የሚሰራ\nዋጋ፦ 2,800 ብር\nአድራሻ፦ መገናኛ መሰረት ደፋር ህንፃ",
@@ -23,9 +31,25 @@ EXAMPLES = {  # made up for this page, so no shop's phone number is shown
 }
 
 
-@st.cache_resource(show_spinner="Loading the model. The first time can take a minute.")
+def download_model():
+    """Fetch the trained model, which is too large for git, into the MODEL folder."""
+    MODEL.parent.mkdir(parents=True, exist_ok=True)
+    # unpack next to the final folder, so a broken download never looks like a finished model
+    with tempfile.TemporaryDirectory(dir=MODEL.parent) as folder:
+        archive = Path(folder) / "model.zip"
+        with requests.get(MODEL_URL, stream=True, timeout=60) as response, archive.open("wb") as file:
+            response.raise_for_status()
+            shutil.copyfileobj(response.raw, file, 1024 * 1024)
+        with zipfile.ZipFile(archive) as contents:
+            contents.extractall(Path(folder) / "model")
+        (Path(folder) / "model").rename(MODEL)
+
+
+@st.cache_resource(show_spinner="Loading the model. The first time can take a few minutes.")
 def load_model():
-    return Extractor(MODEL)
+    if not MODEL.exists():
+        download_model()
+    return Extractor(str(MODEL))
 
 
 def tag_words(extractor, text):
@@ -69,8 +93,8 @@ def try_it():
         return
     try:
         extractor = load_model()
-    except OSError:
-        st.error("The trained model was not found. The README explains how to train or download it.")
+    except (OSError, zipfile.BadZipFile):  # requests' errors are OSErrors too
+        st.error("The trained model could not be loaded. Please reload the page to try again.")
         return
 
     tokens, tags = tag_words(extractor, text)

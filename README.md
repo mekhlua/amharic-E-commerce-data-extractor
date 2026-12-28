@@ -69,6 +69,7 @@ python -m pytest
 
 These commands train bert-small-amharic, which works without a GPU. The results above use afro-xlmr-base: train it with
 `notebooks/colab_training.ipynb` on a free Colab GPU and unzip the `best-model.zip` it downloads into `models/best`.
+If `models/best` is missing, the demo page downloads the trained model (about 1 GB) from this repository's releases.
 
 The labelled posts are in the repository, so training works without collecting anything. Rebuilding the labels with
 `python -m src.labeling` needs the original posts, which are not included. Trained models are too large for git.
