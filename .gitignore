@@ -15,3 +15,8 @@ env/
 # If your specific version file is exactly "1.1.0'", include it
 # (Note: Removed the single quote unless it's literally part of the filename)
 1.1.0
+# Trained models are too large for git
+models/
+results/checkpoints/
+__pycache__/
+.pytest_cache/
