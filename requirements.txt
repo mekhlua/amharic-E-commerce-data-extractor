@@ -14,5 +14,7 @@ protobuf
 # interpretability
 shap
 lime
+# demo page
+streamlit
 # tests
 pytest

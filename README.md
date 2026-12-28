@@ -48,6 +48,7 @@ Telegram, not sales or ability to repay, so it cannot decide a loan alone.
 4. **Train and compare** (`src/train.py`): fine-tunes a transformer and tests it on random posts or on a whole unseen shop.
 5. **Explain** (`src/interpret.py`): SHAP and LIME show which words led to a label.
 6. **Score vendors** (`src/vendor_score.py`): extracts prices from every post and ranks the shops.
+7. **Demo page** (`app/streamlit_app.py`): paste a post and see what the model finds, plus the scorecard and model scores.
 
 The mistakes, explanations and limits are in [`notebooks/03-analysis.ipynb`](notebooks/03-analysis.ipynb).
 
@@ -62,6 +63,7 @@ python -m src.train --model rasyosef/bert-small-amharic --lr 1e-4 --epochs 12 --
 python -m src.train --model rasyosef/bert-small-amharic --lr 1e-4 --epochs 12 --holdout-channel @gebeyaadama
 python -m src.interpret "ናይክ ጫማ ዋጋ 2,500 ብር አድራሻ ፒያሳ" --word 2,500
 python -m src.vendor_score
+streamlit run app/streamlit_app.py        # demo page
 python -m pytest
 ```
 
