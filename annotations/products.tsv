@@ -1,0 +1,208 @@
+# message id<TAB>product spans separated by " | " (matched on tokens). Empty = no product in the post.
+# "PRICE:700" labels a price the rules cannot see because it has no price word or currency.
+# Keep words that describe the item (ተጣጣፊ, ተንቀሳቃሽ, 5 በ1); drop sales words (ዘመናዊ, original) at the edges.
+# Left out: @forfreemarket/10873, which lists delivery cities instead of a shop address.
+@ZemenExpress
+8709	Silicone Mold Cake Pan
+8898	portable electrical water dispenser
+9304	Saachi Hot plate | ሳቺ ባለሁለት ምድጃ ስቶቭ
+9134	ABRO Lemon Fresh Furniture Polish
+8618	Personal Grooming kit | ሶስት በአንድ የያዘ የፀጉር ማሽን እና ሼቨር
+8358	Measuring Cup & Spoon Set
+9149	High pressure water Gun nozzle
+9208	Electronic mosquito coil liquid killer | ቢንቢ መግደያ
+9302	Philips® Steam Iron
+8480	4-Tier Clothes Drying Rack Hanger
+8421	Car Incense Burner | የመኪና ውስጥ ዕጣን ማጨሻ
+9305	Sokany Single Touch Stove
+8546	ESPRESSO COFFEE MAKER
+9181	Door-Mounted Multi-Purpose Hanger
+8891	STANLEY® Double layer stainless still isolated tumbler with straw travel cup
+8896	Soap Pump Dispenser with Sponge
+8670	DermaSuction Facial Pore Cleaner
+9318	3in1 window cleaner
+9137	6pcs Bathroom set
+8336	Pizza Cutter
+8900	vintage Lamp Humidifier
+9037	Manual Hand Press Fruit Juicer
+8720	Super Absorbent Bathroom Rugs
+9231	100 Pieces Disposable Food Cover
+9099	Double Side Bath Brush
+9162	Shock and Noise Cancelling Washing Machine Support
+8665	Ganozhi Soap
+8443	
+9274	Stainless Steel Shoes Rack
+9152	Arm Skin Protectors
+9108	Saachi Electric Kettle
+8860	
+8368	Food mould Tool
+9291	Retractable Clothesline Rope | Retractable Cloth line Rope
+8801	Simple floor clothes rack
+9019	Sonifer Hand Mixer
+9204	Retractable Cleaning Hair Brush
+9301	Aromatherapy Essential Oil for humidifier
+8846	Foldable Height Adjustable Metal Frame Laptop Stand
+9129	Cloth storage box
+@forfreemarket
+11241	Sonifer Meat Grinder
+10883	Adjustable Back Posture Corrector Belt
+10848	Panda Baby Pot Trainer
+11338	Heating Cup
+11341	
+11701	Geemy Professional Hair Clipper
+10770	SOKANI 7IN1 WAFFLE MAKER
+11637	
+11199	HOMETIME Steam Iron
+10940	Sonifer Espresso Maker
+11675	Cake Baking Silicon Mould
+11485	
+10929	Humidifier
+11203	HIRREO Smart Watch | Xiaomi Mibro Lite3 Pro Smart Watch
+11518	
+11698	SONIFER 7IN1 SANDWICH MAKER
+11184	Juice and Beverage Dispenser
+11654	AFRAN HHP-886 Food Processor/Chopper
+11065	HOMETIME Handy garment steamer | የልብስ መተኮሻ
+11692	Electric Hand Blender
+11490	Baby Crawling Anti Slip Knee Protector
+11219	ሶስት በአንድ የያዘ የፀጉር ማሽን እና ሼቨር
+11154	6 layer Stainless Steel Shoes Rack
+10968	Dr Gym Sterilizer Baby Feeding Bottle
+11513	4 in 1 Multifunctional Food Processor
+11725	East Point አነስተኛ የልብስ እና የጫማ ማጠቢያ ማሽን
+11131	GRINDER Machine | የቡና እና የቅመማ ቅመም መፍጫ
+11057	MINISO Wireless Earbud Ms 190
+11694	
+10774	SAYONA multifunctional juicer
+10831	comfortable toilet seat cover
+11606	Kitchen Storage Rack
+11251	multi functional car trash can
+11600	Foldable Electric Kettle
+11523	Kemei® Hair clippers
+10907	Foldable Draying RACK
+11656	HACHU CERAMIC PIZZA PAN
+11179	3 tier stainless still dish drainer rack
+11078	Mini foldable washing machine
+@gebeyaadama
+5547	ዲጂታል ሚዛን | Digital kitchen scale
+5530	138-in-1 ሁለገብ የጥገና መሣሪያዎች ስብስብ | Precision Tool Kit
+5746	25 PCS KITCHENWARE SET
+5459	ተንቀሳቃሽ የብረት ባለ 6 ደረጃ የጫማ ማስቀመጫ ራክ
+5655	6 በ 1 የሕፃናት መመገቢያ ፓኬጅ
+5384	የታጠበ ዕቃ መደርደሪያ | black metal two-tier dish drying rack
+5280	የሞሮኮ ባዝ መታሻ ጓንት | Royal Taous Moroccan Bath Luffa
+5724	TVR3 Android TV Stick
+5579	Door Bottom Sealer | PRICE:700
+4720	ውሀ የማያሳልፍ የህፃናት የለሊት ልብስ
+5683	Electric Spray Air Cushion comb
+5401	የህፃናት የምግብ መዳመጫ
+5720	በኤሌክትሪክ የሚሰራ የከሰል ማቀጣጠያ
+5621	5 በ1 ዘመናዊ የልብስ ማንጠልጠያ
+4981	የእስቲም ካውያ | Sokany Steam Iron
+4615	Stainless Steel Electric Portable USB Juicer
+4697	TODDLER's 5 in 1 FEEDING BOWEL | ባለ ሁለት ክፍል የልጆች መመገቢያ ሳህን
+5772	3 የመስታወት ፓትራዎች | 3 Pcs Tempered Glass Bakeware Set
+4993	7pcs Glass Kettle Set
+4741	የእግር መዘፍዘፊያ ጨው
+5353	የልጆች የምሳ ዕቃ | 3TWO ROSHAN SCHOOL LUNCH BOX
+5544	3 በ 1 ተንቀሳቃሽ ሚስቲንግ ፋን | Misting Fan
+5633	የቡና እና የቅመም መፍጫ | Inima Japan Coffee Grinder
+5326	Cupcake trays
+5568	LAPTOP STAND - FOLDABLE | ላፕቶፕ ማስቀመጫ - ተጣጣፊ
+5716	የእግር ማሳጀር | Foot bath massager
+5706	ማንዋል ቡና መፍጫ
+4645	Only baby New born 7items
+5242	
+4896	
+5662	Facial steamer
+5199	የእጅ አትክልት መክተፊያ | Vegetable Chopper
+5665	ተጣጣፊና ተንቀሳቃሽ አነስተኛ የልብስ ማጠቢያ ማሽን | Portable Folding Washing Machine
+4899	የህፃናት ጤና መንከባከቢያ ኪት
+5455	የፀጉር መፈረዣ
+4693	የልጆች መጫወቻ ፒያኖ
+5636	SuTai Electric Coffee Maker | የኤሌክትሪክ ቡና ማፍያ
+5497	አውቶማቲክ የማይዝ የቂጣ እና ፓንኬክ መስሪያ
+4605	Marble Self Adhesive Sticker
+5733	Portable Mesh Nebulizer | የመተንፈሻ መሣሪያ
+@Shewabrand
+3976	adidas forum low luxe
+3914	Colombia GORIE TEX
+4195	Under armour hover Apex 3
+3793	Denim Armani jeans
+4406	POLO
+4092	Casual Hoodie with full face
+3810	SKECHERS GOOD YEAR lezear
+3690	NIKE PENNY 1
+4246	TUTA
+3928	JORDAN 1 Retro High
+4172	SKECHERS GOGA
+4373	adidas GRAND COURT
+3760	Nike Air legacy
+4415	JORDAN 3
+4272	adidas crazy flight
+3651	Columbia GORE TEX
+3805	Lowa GORE TEX
+4403	Asics kayano 14
+3735	NIKE AIR 07 EMB
+4274	NIKE free metcon 6
+3762	Nike Reval sphort shoes
+4187	Adidas TERREX Rovers
+3689	AIR Louis vuitton
+4386	NIKE AIR NOCTA
+4004	NIKE AIR Blauw Suede
+3720	ALLSTAR A COLD
+4185	Gurkha pants and tuta
+4405	New balance 9060
+4323	Calvin Klein
+3894	Denim jeans
+4120	
+4296	NIKE AIR 1 07
+4139	PUMA Suede XL
+3736	stock fashion jeans
+4252	Old money T SHERT
+4130	SKECHERS GORUN malla
+4223	NEW COTTON T SHERT
+3954	NIKE AIR panda
+3931	adidas court
+4169	NIKE blazer phantom
+@ethio_brand_collection
+6266	Nike SB FC
+6112	Skechers GY ULTRA
+6500	Colombia Montrial
+6505	Nike Air Zoom Pegasus
+6157	Nike Vapormax athletic
+6353	Adidas Samba OG
+6216	Adidas adizero boston
+6095	Adidas terrex Running
+6069	Reebok Winterized
+6319	Skechers Goodyear Outdoor
+6445	Skechers Goupu Archfit
+6122	Air Jordan Stay Loyal
+6271	Reebok classic
+6287	Goretex High boots
+6543	Nike ACG mount fly
+6535	Nike Shield
+6501	Skechers Archfit Volume
+6228	Colombia Montrail
+6158	British men Chelsea leather
+6125	Adidas 00 s
+6536	
+6549	Skechers slip ins
+6553	Adidas skychaser
+6527	Kavalee light leather
+6311	Nike goretex
+6137	Alta buckle leather
+6209	Adidas Samba
+6439	Skechers speed
+6249	Under Armour Maven Trek
+6257	Under Armour Continental
+6144	KX zip Boots comfort leather
+6208	Nike Zoom Training
+6152	Nike Just Do It
+6263	Reebok Club Vintage
+6177	Reebok Suede CV
+6334	Kavalee T
+6401	Wedding loafers comfort
+6521	Kavalee AOLO
+6135	Under Armour Band 4
+6286	Adidas Anti Impact

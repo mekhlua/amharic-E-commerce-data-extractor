@@ -1,101 +1,81 @@
 # Amharic E-commerce Data Extractor
 
-This repository is meant to support the development of a data ingestion and
-NER pipeline for Amharic e-commerce Telegram channels. The project is broken
-into several tasks corresponding to the lab assignment:
-
-1. **Data Ingestion & Preprocessing**
-2. **Labeling in CoNLL Format**
-3. **Fine-tuning NER Model**
-4. **Model Comparison & Selection**
-5. **Model Interpretability**
-6. **Vendor Scorecard and Analytics**
-
----
-
-## Project Structure (suggested)
+Finds **products, prices and locations** in Amharic and English posts from Ethiopian Telegram shops, then uses them to
+build a vendor scorecard for micro-lending. Built for the 10 Academy (Tenx) week 4 challenge.
 
 ```
-.
-├── data/                   # raw and processed data files
-│   ├── raw/                # scraped messages
-│   └── processed/          # cleaned/preprocessed dataset
-├── notebooks/              # jupyter notebooks for experiments
-│   ├── 01-labeling.ipynb
-│   ├── 02-training.ipynb
-│   └── 03-analysis.ipynb
-├── src/                    # Python source code
-│   ├── telegram_scraper.py # scraping/ingestion code
-│   ├── preprocessing.py    # text preprocessing utilities
-│   ├── labeling.py         # CoNLL conversion tools
-│   ├── train.py            # training script using HuggingFace
-│   ├── evaluate.py         # evaluation/comparison logic
-│   ├── interpret.py        # SHAP/LIME utilities
-│   └── vendor_score.py     # vendor analytics engine
-├── requirements.txt        # Python dependencies
-└── README.md
+$ python -m src.extract "ናይክ ጫማ ዋጋ 2,500 ብር አድራሻ ፒያሳ"
 ```
 
-## Quick Start
+## Results
 
-1. **Set up Python environment** (e.g. `python -m venv .venv` and activate)
-2. Install dependencies:
-   ```sh
-   pip install -r requirements.txt
-   ```
-3. Follow the task instructions in respective notebooks or scripts.  For example, to start ingestion run:
+F1 scores (1.0 is perfect) with 159 training posts and 40 test posts. Each score is the average of three runs with
+different random seeds, with the lowest and highest in brackets:
 
-   ```sh
-   python -m src.telegram_scraper
-   ```
+| Model | Parameters | Random 20% of posts | A shop it never saw | Words it cannot read* |
+|---|---|---|---|---|
+| **afro-xlmr-base** | 277M | **0.907 (0.906–0.908)** | **0.478 (0.437–0.532)** | 0% |
+| bert-base-multilingual | 177M | 0.792 (0.778–0.808) | 0.340 (0.330–0.352) | 78% |
+| bert-small-amharic | 28M | 0.837 (0.825–0.844) | 0.290 (0.275–0.315) | 0% |
+| distilbert-multilingual | 135M | 0.774 (0.766–0.781) | 0.229 (0.194–0.255) | 78% |
 
-   Raw messages will appear in `data/raw/messages.jsonl` and preprocessed
-   records (with normalized text and tokens) will be written to
-   `data/preprocessed/messages.jsonl`.
+\* Words in the unseen shop's posts containing characters the model's vocabulary does not cover. The two multilingual BERT
+models were not built for Amharic script, which likely explains why they trail the much smaller bert-small-amharic on random posts.
 
-## Task Guidance
+**afro-xlmr-base is the best on both tests.** The unseen-shop column is the honest one: each shop repeats its own address
+and layout, so a random split lets the model memorise them. There, afro-xlmr-base finds most prices (0.882) but is
+weaker on products (0.471) and locations (0.278).
 
-Each task in the user request corresponds to a section below:
+**Vendor scorecard** (500 posts per shop, collected 28 December 2026, prices extracted with afro-xlmr-base):
 
-### Task 1: Data Ingestion and Preprocessing
-- Identify at least five Ethiopian e-commerce Telegram channels, e.g. channels
-  selling electronics, clothing, etc.
-- Use a library such as `telethon` to connect, scrape messages (text, images,
-  documents) in real time or via history fetch.
-- Implement ingestion code in `src/telegram_scraper.py` and store raw data in
-  `data/raw/` with metadata (sender, timestamp, views, etc.).
-- Preprocess text by tokenizing, normalizing Amharic text, handling diacritics,
-  using `src/preprocessing.py`.
+| Shop | Lending score | Posts per week, last 90 days | Average views | Median price (birr) | Days since last post |
+|---|---|---|---|---|---|
+| ZemenExpress | 57.4 | 18.0 | 3,836 | 1,800 | 0 |
+| ethio_brand_collection | 50.9 | 0.3 | 25,809 | 4,000 | 72 |
+| Shewabrand | 33.3 | 5.3 | 9,603 | none posted | 0 |
+| gebeyaadama | 33.2 | 10.6 | 1,920 | 1,900 | 2 |
+| forfreemarket | 22.1 | 3.0 | 7,032 | 2,500 | 5 |
 
-### Task 2: Label a Subset in CoNLL Format
-- Select 30–50 messages from the raw dataset and manually label tokens.
-- Use `src/labeling.py` or a notebook to convert messages to CoNLL format.
-- Save the resulting `.txt` file under `data/processed/`.
+The score is half average views and half posting frequency, each relative to the best shop. It measures activity on
+Telegram, not sales or ability to repay, so it cannot decide a loan alone.
 
-### Task 3: Fine-Tune NER Model
-- Use a GPU environment (Google Colab or local GPU).
-- Install libraries: `transformers`, `datasets`, `torch`, etc.
-- Load CoNLL data via `datasets` or a pandas parser.
-- Tokenize using XLM-Roberta or another multilingual model; align labels.
-- Train with `transformers.Trainer` in `src/train.py`; save model weights.
+## How it works
 
-### Task 4: Model Comparison & Selection
-- Repeat fine-tuning for additional models (DistilBERT, mBERT) in separate
-  training runs.
-- Evaluate on validation set; compare metrics (accuracy/F1), speed, size.
-- Choose best model based on these criteria and record results in a report.
+1. **Collect** (`src/web_scraper.py`): reads the public web previews of 5 channels. No API key or login.
+2. **Clean** (`src/preprocessing.py`): unifies Amharic characters and splits text into words, e.g. `3700ብር` → `3700`, `ብር`.
+3. **Label** (`src/labeling.py`): 199 posts in CoNLL format. Product names are listed in `annotations/products.tsv`;
+   prices and locations are found by rules.
+4. **Train and compare** (`src/train.py`): fine-tunes a transformer and tests it on random posts or on a whole unseen shop.
+5. **Explain** (`src/interpret.py`): SHAP and LIME show which words led to a label.
+6. **Score vendors** (`src/vendor_score.py`): extracts prices from every post and ranks the shops.
 
-### Task 5: Model Interpretability
-- Use SHAP/LIME to explain predictions on sample sentences.
-- Create `src/interpret.py` with functions to generate explanations and plots.
-- Document difficult cases and insights in `notebooks/03-analysis.ipynb`.
+The mistakes, explanations and limits are in [`notebooks/03-analysis.ipynb`](notebooks/03-analysis.ipynb).
 
-### Task 6: Vendor Scorecard for Micro-Lending
-- Build logic in `src/vendor_score.py` to compute metrics for each vendor
-  (posting frequency, average views, top post, average price, lending score).
-- Generate a summary table and export to a report or CSV.
+## Run it
 
----
+```sh
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
 
-Start by creating the `requirements.txt` and skeleton files; then fill in the
-code according to the guidance above.
+python -m src.web_scraper --limit 500      # collect (new posts will differ from the ones used here)
+python -m src.train --model rasyosef/bert-small-amharic --lr 1e-4 --epochs 12 --output models/best
+python -m src.train --model rasyosef/bert-small-amharic --lr 1e-4 --epochs 12 --holdout-channel @gebeyaadama
+python -m src.interpret "ናይክ ጫማ ዋጋ 2,500 ብር አድራሻ ፒያሳ" --word 2,500
+python -m src.vendor_score
+python -m pytest
+```
+
+These commands train bert-small-amharic, which works without a GPU. The results above use afro-xlmr-base: train it with
+`notebooks/colab_training.ipynb` on a free Colab GPU and unzip the `best-model.zip` it downloads into `models/best`.
+
+The labelled posts are in the repository, so training works without collecting anything. Rebuilding the labels with
+`python -m src.labeling` needs the original posts, which are not included. Trained models are too large for git.
+`src/telegram_scraper.py` is an alternative for live messages and media; it needs `TELEGRAM_API_ID` and
+`TELEGRAM_API_HASH` as environment variables.
+
+## Limits
+
+- The dataset is small, so scores can move by chance.
+- Product labels were drafted and corrected with an AI assistant (Claude), and have not been checked independently post by post.
+- Price and location labels come from rules, so those scores partly measure how well the model copies the rules.
+- Notebooks `01-labeling` and `02-training` are early drafts, replaced by `src/labeling.py` and `src/train.py`.

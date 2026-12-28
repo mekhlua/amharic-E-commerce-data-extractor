@@ -1,18 +1,18 @@
-# Basic dependencies for Amharic NER pipeline
-telethon
+# collection
 requests
+beautifulsoup4
+telethon
+# labelling and training
 pandas
 numpy
-regex
-scikit-learn
-transformers
-datasets
 torch
+transformers>=5.0
+accelerate
 seqeval
-spacy
+sentencepiece
+protobuf
 # interpretability
 shap
 lime
-# for image/document handling
-python-magic
-Pillow
+# tests
+pytest

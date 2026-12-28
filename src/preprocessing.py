@@ -1,53 +1,36 @@
 """Preprocessing utilities for Amharic text."""
 import re
+import unicodedata
 
-# Basic cleaning functions
+# Ethiopic combining marks (gemination/vowel length). U+1350-U+135A are real
+# letters such as ፐ, ፕ and ፖ, so they must be kept.
+_MARKS = re.compile(r"[\u135D-\u135F]")
+_INVISIBLE = re.compile(r"[\u200B-\u200F\u2060\uFEFF]")
+
+_TOKEN = re.compile(
+    r"https?://\S+|t\.me/\S+"          # links
+    r"|@\w+"                           # Telegram usernames
+    r"|\+?\d+(?:[.,]\d+)*"             # phone numbers, 3700 and 1,500
+    r"|[^\W\d_\u1361-\u1368]+(?:['’/.][^\W\d_\u1361-\u1368]+)*"  # words, including ት/ቤት
+)
+
 
 def normalize_text(text: str) -> str:
-    """Perform normalization on Amharic text (remove diacritics, fix spacing).
-
-    Currently this is a simple implementation; real rules would handle
-    diacritic removal, character normalization, and common typo fixes.
-    """
-    # trim whitespace and collapse multiple spaces
-    text = text.strip()
-    text = re.sub(r"\s+", " ", text)
-
-    # remove common diacritic characters (U+1350–U+135A) used in Ge'ez
-    text = re.sub(r"[\u1350-\u135A]", "", text)
-
-    # normalize any other patterns here (placeholder)
-    return text
+    """Unify Unicode forms, drop combining marks and collapse whitespace."""
+    text = unicodedata.normalize("NFKC", text)  # also turns 𝐁𝐨𝐥𝐝 letters into plain ones
+    text = _INVISIBLE.sub("", _MARKS.sub("", text))
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def tokenize(text: str) -> list:
-    """Simple tokenizer for Amharic text.
+    """Split text into words, numbers, links and usernames; drop punctuation.
 
-    This currently splits on whitespace and punctuation.  In a realistic
-    pipeline you'd substitute a dedicated Amharic tokenizer or use a
-    pretrained tokenizer from HuggingFace.
+    Digits are separated from letters, so '3700ብር' gives ['3700', 'ብር'].
     """
-    # capture words in Ethiopic range or ascii word characters
-    tokens = re.findall(r"[\w\u1200-\u137F]+", text)
-    return tokens
+    return _TOKEN.findall(text)
 
 
 def preprocess_record(record: dict) -> dict:
-    """Apply normalization/tokenization to the "text" field of a message record.
-
-    Maintains the rest of the metadata unchanged and adds `tokens`.
-    """
-    text = record.get('text', '')
-    norm = normalize_text(text)
-    toks = tokenize(norm)
-    new = record.copy()
-    new['normalized'] = norm
-    new['tokens'] = toks
-    return new
-
-
-if __name__ == '__main__':
-    example = "እባክዎ ከእባኮት ውስጥ ይገቡ"
-    print(tokenize(normalize_text(example)))
-    rec = {'id': 1, 'text': example}
-    print(preprocess_record(rec))
+    """Return a copy of a message with `normalized` and `tokens` added."""
+    normalized = normalize_text(record.get("text") or "")
+    return {**record, "normalized": normalized, "tokens": tokenize(normalized)}
