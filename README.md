@@ -3,6 +3,8 @@
 Finds **products, prices and locations** in Amharic and English posts from Ethiopian Telegram shops, then uses them to
 build a vendor scorecard for micro-lending. Built for the 10 Academy (Tenx) week 4 challenge.
 
+**[Try the live demo](https://amharic-shop-reader.streamlit.app)** (the first visit after a quiet period can take a few minutes)
+
 ```
 $ python -m src.extract "ናይክ ጫማ ዋጋ 2,500 ብር አድራሻ ፒያሳ"
 ```
